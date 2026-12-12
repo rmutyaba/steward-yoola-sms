@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Licence scan (no AGPL or proprietary code in the core)
+        run: python tools/licence_check.py .
+      - name: Ruff
+        run: pip install ruff && ruff check .
+
+  test:
+    runs-on: ubuntu-24.04
+    needs: lint
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: odoo
+          POSTGRES_PASSWORD: odoo
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch Odoo 19 Community
+        run: git clone --depth 1 --branch 19.0 https://github.com/odoo/odoo.git "$RUNNER_TEMP/odoo"
+      - name: Install system packages
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libldap2-dev libsasl2-dev libpq-dev
+      - name: Install Python dependencies
+        run: pip install -r "$RUNNER_TEMP/odoo/requirements.txt"
+      - name: Install and test the module
+        run: |
+          MODULES=steward_sms_yoola
+          TAGS=/steward_sms_yoola
+          python "$RUNNER_TEMP/odoo/odoo-bin" \
+            --addons-path="$RUNNER_TEMP/odoo/addons,$GITHUB_WORKSPACE" \
+            --db_host=localhost --db_user=odoo --db_password=odoo -d ci \
+            -i "$MODULES" --test-tags="$TAGS" --stop-after-init --log-level=test \
+            2>&1 | tee odoo.log
+          if grep -E "(ERROR|CRITICAL) ci " odoo.log; then exit 1; fi

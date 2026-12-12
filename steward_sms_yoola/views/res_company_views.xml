@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Part of Steward Yoola SMS. See LICENSE file for full copyright and licensing details. -->
+<odoo>
+    <record id="res_company_view_form_sms_yoola" model="ir.ui.view">
+        <field name="name">res.company.form.sms.yoola</field>
+        <field name="model">res.company</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <form string="Yoola SMS Account">
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <div class="alert alert-warning" role="status" invisible="not sms_yoola_sandbox">
+                        Sandbox is on: Yoola checks each message but sends nothing and charges nothing.
+                        Turn Yoola Sandbox off to go live.
+                    </div>
+                    <group>
+                        <group string="Account">
+                            <field name="sms_yoola_active"/>
+                            <field name="sms_yoola_api_key" password="True"/>
+                            <field name="sms_yoola_sender" placeholder="e.g. RBMLTD"/>
+                            <field name="sms_yoola_sandbox"/>
+                            <field name="sms_yoola_test_number" placeholder="0772 123456"/>
+                            <button name="action_sms_yoola_send_test" type="object" string="Send Test SMS"
+                                    class="btn-secondary" colspan="2"/>
+                        </group>
+                        <group string="SMS Credit">
+                            <field name="sms_yoola_balance"/>
+                            <field name="sms_yoola_balance_date"/>
+                            <field name="sms_yoola_low_balance"/>
+                            <button name="action_sms_yoola_check_balance" type="object" string="Check Credit"
+                                    class="btn-secondary" colspan="2"/>
+                        </group>
+                        <group string="Delivery Reports and Replies" colspan="2">
+                            <field name="sms_yoola_callback_url" widget="CopyClipboardChar"/>
+                            <field name="sms_yoola_callback_secret" password="True"/>
+                            <field name="sms_yoola_last_callback"/>
+                            <field name="sms_yoola_poll_reports"/>
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button string="Save" special="save" class="btn-primary"/>
+                    <button string="Close" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
