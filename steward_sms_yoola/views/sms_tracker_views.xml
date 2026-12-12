@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Part of Steward Yoola SMS. See LICENSE file for full copyright and licensing details. -->
+<odoo>
+    <record id="sms_tracker_view_list_yoola" model="ir.ui.view">
+        <field name="name">sms.tracker.list.yoola</field>
+        <field name="model">sms.tracker</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" decoration-success="sms_yoola_state == 'delivered'"
+                  decoration-danger="sms_yoola_state in ('failed', 'rejected')">
+                <field name="create_date" string="Sent"/>
+                <field name="sms_yoola_number"/>
+                <field name="sms_yoola_message_id"/>
+                <field name="sms_yoola_state"/>
+                <field name="sms_yoola_delivered_on"/>
+                <field name="sms_yoola_network" optional="hide"/>
+                <field name="sms_yoola_company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="sms_tracker_view_search_yoola" model="ir.ui.view">
+        <field name="name">sms.tracker.search.yoola</field>
+        <field name="model">sms.tracker</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="sms_yoola_number"/>
+                <field name="sms_yoola_message_id"/>
+                <filter name="delivered" string="Delivered" domain="[('sms_yoola_state', '=', 'delivered')]"/>
+                <filter name="not_delivered" string="Not Delivered"
+                        domain="[('sms_yoola_state', 'in', ('failed', 'rejected'))]"/>
+                <filter name="waiting" string="Waiting for Report" domain="[('sms_yoola_state', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="sms_tracker_action_yoola" model="ir.actions.act_window">
+        <field name="name">Yoola SMS Delivery</field>
+        <field name="res_model">sms.tracker</field>
+        <field name="view_mode">list</field>
+        <field name="domain">[('sms_yoola_message_id', '!=', False)]</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('sms_tracker_view_list_yoola')})]"/>
+        <field name="search_view_id" ref="sms_tracker_view_search_yoola"/>
+    </record>
+    <menuitem id="menu_sms_yoola_delivery" name="Yoola SMS Delivery" parent="base.menu_custom"
+              action="sms_tracker_action_yoola" sequence="90"/>
+</odoo>

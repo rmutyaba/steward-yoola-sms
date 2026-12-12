@@ -1,0 +1,1 @@
+# Part of Steward Yoola SMS. See LICENSE file for full copyright and licensing details.
